@@ -596,30 +596,36 @@ Element name and attributes from a sandbox capture on 2026-11-30
 (`namecheaptest/fixtures/domains_dns_setEmailForwarding.xml`); the result also
 carries an empty `<Warnings />` child.
 
-Behaviour observed on the sandbox, 2026-11-30 (`TestAcc_EmailForwarding`,
-`TestAcc_EmailForwardingOnMXZone`), and on production the same day for the
-`GMAIL` row and the served MX. The official docs mention none of it.
+Behaviour observed on the sandbox, 2026-11-30 and 2026-12-01
+(`TestAcc_EmailForwarding`, `TestAcc_EmailForwardingOnMailZone`), and on
+production on the same days where marked. The official docs mention none of
+it.
 
 - **The call replaces the whole rule set.** Rules not in the request are
   deleted, and a request with no `MailBox`/`ForwardTo` pairs deletes them all.
-- **Its effect on the mail mode depends on the mode the zone is in:**
+- **It switches the mail mode only from `NONE`:**
 
   | Zone before | Zone after | Rules in effect |
   |---|---|---|
   | `EmailType=NONE` | `FWD` | yes |
   | `EmailType=MX`, one MX record | still `MX`, MX record kept | no: stored only |
+  | `EmailType=MXE`, one MXE record | still `MXE`, MXE record kept | no: stored only |
+  | `GMAIL` (also production) | still `GMAIL`, Google's MX still served | no: stored only |
+  | `OX` | still `OX` | no: stored only |
   | `FWD`, call with no rules | still `FWD` | (none left) |
-  | `GMAIL` (production) | still `GMAIL`, Google's MX still served | no: stored only |
-  | `MXE`, `OX` | untested | |
 
-  On an MX or GMAIL zone the rules wait until the zone is switched to FWD with
+  On any zone but `FWD` the rules wait until the zone is switched to FWD with
   `setHosts`, which drops any MX records (MX records live only under
-  `EmailType=MX`). Deleting every rule does not switch the zone back.
+  `EmailType=MX`). That switch keeps the rules (production, 2026-12-01, from
+  `GMAIL`). Deleting every rule does not switch the zone back.
 - **The nameserver serves the MX of the mode, not the rules** (production,
   2026-11-30): only the zone's own MX records under `MX`, Google's under
   `GMAIL`, and `eforward1`–`5.registrar-servers.com` (preferences 10, 10, 10,
-  15, 20) under `FWD`. End-to-end delivery through those servers has not been
-  captured yet.
+  15, 20) under `FWD`.
+- **Under `FWD`, an address with no rule is rejected** (production,
+  2026-12-01): the forwarding servers answer `554 5.1.1 … Recipient address
+  rejected: undeliverable address`, so the sender gets a bounce. End-to-end
+  delivery of a forwarded message has not been captured yet.
 - **Every rule gets a new `mailboxid`**, including rules written back
   unchanged.
 

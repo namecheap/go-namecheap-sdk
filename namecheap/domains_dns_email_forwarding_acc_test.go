@@ -69,19 +69,22 @@ func TestAcc_EmailForwarding(t *testing.T) {
 	}
 }
 
-// TestAcc_EmailForwardingOnMXZone pins what setEmailForwarding does to a zone
-// that serves mail through its own MX records: it starts from EmailType=MX with
-// one MX record and sets forwarding rules. The zone stays on MX with its MX
-// record, and the rules are stored but not in effect (sandbox, 2026-11-30).
-// Unlike a NONE zone, an MX zone is not switched to FWD.
+// TestAcc_EmailForwardingOnMailZone pins what setEmailForwarding does to a zone
+// whose mail goes somewhere other than the forwarding servers: its own MX or
+// MXE records, or the GMAIL or OX preset. Only a NONE zone is switched to FWD
+// (TestAcc_EmailForwarding); each mode here keeps its mode and its mail
+// records, and the rules are stored but not in effect until the zone is put on
+// FWD with setHosts. Observed on the sandbox for MX (2026-11-30) and for MXE,
+// GMAIL and OX (2026-12-01, harness run 20261201-161336-sdk); GMAIL also on
+// production (2026-11-30).
 //
 // Like TestAcc_EmailType, it rewrites the zone of NAMECHEAP_TEST_DOMAIN, which
 // must be disposable; it restores the rules, records and mode it found on exit.
-func TestAcc_EmailForwardingOnMXZone(t *testing.T) {
+func TestAcc_EmailForwardingOnMailZone(t *testing.T) {
 	domain := os.Getenv(envDomain)
 	client := liveClient(t)
 	if domain == "" {
-		t.Skipf("%s not set; skipping email forwarding on an MX zone", envDomain)
+		t.Skipf("%s not set; skipping email forwarding on mail zones", envDomain)
 	}
 	dns := client.DomainsDNS
 	restoreForwardingOnExit(t, client, domain)
@@ -90,30 +93,47 @@ func TestAcc_EmailForwardingOnMXZone(t *testing.T) {
 		HostName: namecheap.String("@"), RecordType: namecheap.String(namecheap.RecordTypeMX),
 		Address: namecheap.String("mx-acc-fwd.example.com."), MXPref: namecheap.UInt8(10), TTL: namecheap.Int(1799),
 	}
-	if _, err := dns.SetHostsWithContext(ctx(t), &namecheap.DomainsDNSSetHostsArgs{
-		Domain:    namecheap.String(domain),
-		Records:   &[]namecheap.DomainsDNSHostRecord{mx},
-		EmailType: namecheap.String(namecheap.EmailTypeMX),
-	}); err != nil {
-		t.Fatalf("put the zone on MX with one MX record: %v", err)
+	mxe := namecheap.DomainsDNSHostRecord{
+		HostName: namecheap.String("@"), RecordType: namecheap.String(namecheap.RecordTypeMXE),
+		Address: namecheap.String("199.34.228.78"), TTL: namecheap.Int(1799),
 	}
-	start := readZone(t, client, domain)
-	if start.emailType != namecheap.EmailTypeMX || len(start.records) != 1 {
-		t.Fatalf("zone before setEmailForwarding = %s with %d records, want MX with the one MX record",
-			start.emailType, len(start.records))
+	tests := []struct {
+		emailType string
+		records   []namecheap.DomainsDNSHostRecord
+	}{
+		{emailType: namecheap.EmailTypeMX, records: []namecheap.DomainsDNSHostRecord{mx}},
+		{emailType: namecheap.EmailTypeMXE, records: []namecheap.DomainsDNSHostRecord{mxe}},
+		{emailType: namecheap.EmailTypeGmail},
+		{emailType: namecheap.EmailTypePrivate},
 	}
+	for _, tt := range tests {
+		t.Run(tt.emailType, func(t *testing.T) {
+			if _, err := dns.SetHostsWithContext(ctx(t), &namecheap.DomainsDNSSetHostsArgs{
+				Domain:    namecheap.String(domain),
+				Records:   &tt.records,
+				EmailType: namecheap.String(tt.emailType),
+			}); err != nil {
+				t.Fatalf("put the zone on %s with %d records: %v", tt.emailType, len(tt.records), err)
+			}
+			start := readZone(t, client, domain)
+			if start.emailType != tt.emailType || len(start.records) != len(tt.records) {
+				t.Fatalf("zone before setEmailForwarding = %s with %d records, want %s with %d",
+					start.emailType, len(start.records), tt.emailType, len(tt.records))
+			}
 
-	if _, err := dns.SetEmailForwardingWithContext(ctx(t), domain, accForwards); err != nil {
-		t.Fatalf("setEmailForwarding on an MX zone: %v", err)
-	}
+			if _, err := dns.SetEmailForwardingWithContext(ctx(t), domain, accForwards); err != nil {
+				t.Fatalf("setEmailForwarding on a %s zone: %v", tt.emailType, err)
+			}
 
-	after := readZone(t, client, domain)
-	t.Logf("after setEmailForwarding on an MX zone: EmailType = %s, %d records", after.emailType, len(after.records))
-	for _, r := range after.records {
-		t.Logf("  kept %s", describe(r))
+			after := readZone(t, client, domain)
+			t.Logf("after setEmailForwarding on a %s zone: EmailType = %s, %d records", tt.emailType, after.emailType, len(after.records))
+			for _, r := range after.records {
+				t.Logf("  kept %s", describe(r))
+			}
+			wantZone(t, after, tt.emailType, tt.records)
+			wantForwards(t, getForwards(t, dns, domain), accForwards)
+		})
 	}
-	wantZone(t, after, namecheap.EmailTypeMX, []namecheap.DomainsDNSHostRecord{mx})
-	wantForwards(t, getForwards(t, dns, domain), accForwards)
 }
 
 // restoreForwardingOnExit reads the forwarding rules and the zone of domain and

@@ -30,14 +30,15 @@ import (
 //     record written with EmailType=MX switches it off (sandbox only). Setting
 //     OX or GMAIL by API on production without the matching subscription is
 //     unverified.
-//   - setEmailForwarding is a second way the mode changes: it switches a NONE
-//     zone to FWD, but leaves an MX zone on MX with its MX records, and a set
-//     with no rules leaves the mode as it is (sandbox, 2026-11-30). It leaves a
-//     GMAIL zone on GMAIL (production, 2026-11-30). The forwarding rules are
-//     stored apart from the mode, so a setHosts switch off FWD keeps them
-//     (sandbox, 2026-11-30); only under FWD does the nameserver serve the
-//     forwarding MX (production, 2026-11-30). MXE and OX zones are untested.
-//     Pinned by TestAcc_EmailForwarding and TestAcc_EmailForwardingOnMXZone.
+//   - setEmailForwarding is a second way the mode changes, but only from NONE:
+//     it switches a NONE zone to FWD and leaves every other mode as it is, MX
+//     and MXE with their records, GMAIL and OX on their preset (sandbox,
+//     2026-11-30 and 2026-12-01; GMAIL also on production). A set with no rules
+//     leaves the mode as it is. The forwarding rules are stored apart from the
+//     mode, so a setHosts switch off FWD (sandbox, 2026-11-30) or onto it from
+//     GMAIL (production, 2026-12-01) keeps them; only under FWD does the
+//     nameserver serve the forwarding MX (production, 2026-11-30). Pinned by
+//     TestAcc_EmailForwarding and TestAcc_EmailForwardingOnMailZone.
 //
 // Storing is not serving: Namecheap publishes an MXE record, as an MX and an A
 // record for its IP, only while the zone is on MXE. Under MX the row is kept
