@@ -40,8 +40,10 @@ test-coverage:
 # a disposable NAMECHEAP_TEST_DOMAIN) in the environment; without them the
 # suite skips cleanly. NAMECHEAP_USE_SANDBOX=true points it at the sandbox
 # endpoint instead of production. It is never part of `make test`.
+# The suite is paced by the sandbox rate limit and took 9m54s on 2026-12-01,
+# so go test's default 10m timeout is raised.
 testacc:
-	go test -tags 'acceptance,$(GO_TEST_TAGS)' -count=1 -v -run TestAcc ./namecheap/
+	go test -tags 'acceptance,$(GO_TEST_TAGS)' -count=1 -v -timeout 30m -run TestAcc ./namecheap/
 
 # update-fixtures re-captures the read-only live responses into
 # namecheaptest/fixtures so drift against the committed corpus surfaces as a diff.

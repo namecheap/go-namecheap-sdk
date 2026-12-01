@@ -13,17 +13,19 @@ import (
 
 func TestDomainsDNSService_GetEmailForwarding(t *testing.T) {
 	t.Parallel()
+	// Shape follows a sandbox capture of 2026-11-30: the destination is the
+	// element text and each rule carries a mailboxid attribute.
 	fakeResponse := `
 		<?xml version="1.0" encoding="utf-8"?>
 		<ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
 			<Errors />
 			<Warnings />
-			<RequestedCommand>namecheap.domains.dns.getEmailForwarding</RequestedCommand>
+			<RequestedCommand>namecheap.domains.dns.getemailforwarding</RequestedCommand>
 			<CommandResponse Type="namecheap.domains.dns.getEmailForwarding">
-				<DomainEmailForwardingResult Domain="example.com">
-					<Forward mailbox="info" ForwardTo="user@gmail.com" />
-					<Forward mailbox="support" ForwardTo="support@company.com" />
-				</DomainEmailForwardingResult>
+				<DomainDNSGetEmailForwardingResult Domain="example.com">
+					<Forward mailboxid="106551" mailbox="info">user@gmail.com</Forward>
+					<Forward mailboxid="106552" mailbox="support">support@company.com</Forward>
+				</DomainDNSGetEmailForwardingResult>
 			</CommandResponse>
 			<Server>PHX01SBAPIEXT06</Server>
 			<GMTTimeDifference>--4:00</GMTTimeDifference>
@@ -96,10 +98,10 @@ func TestDomainsDNSService_GetEmailForwarding(t *testing.T) {
 		assert.Len(t, *result.DomainDNSGetEmailForwardingResult.Forwards, 2)
 
 		forwards := *result.DomainDNSGetEmailForwardingResult.Forwards
-		assert.Equal(t, "info", forwards[0].Mailbox)
-		assert.Equal(t, "user@gmail.com", forwards[0].ForwardTo)
-		assert.Equal(t, "support", forwards[1].Mailbox)
-		assert.Equal(t, "support@company.com", forwards[1].ForwardTo)
+		assert.Equal(t, []EmailForward{
+			{Mailbox: "info", MailboxID: "106551", ForwardTo: "user@gmail.com"},
+			{Mailbox: "support", MailboxID: "106552", ForwardTo: "support@company.com"},
+		}, forwards)
 	})
 
 	t.Run("empty_forwarding_list", func(t *testing.T) {
@@ -111,7 +113,7 @@ func TestDomainsDNSService_GetEmailForwarding(t *testing.T) {
 				<Warnings />
 				<RequestedCommand>namecheap.domains.dns.getEmailForwarding</RequestedCommand>
 				<CommandResponse Type="namecheap.domains.dns.getEmailForwarding">
-					<DomainEmailForwardingResult Domain="example.com" />
+					<DomainDNSGetEmailForwardingResult Domain="example.com" />
 				</CommandResponse>
 				<Server>PHX01SBAPIEXT06</Server>
 				<GMTTimeDifference>--4:00</GMTTimeDifference>
