@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
-	<Errors />
-	<Warnings />
-	<RequestedCommand>namecheap.domains.dns.getEmailForwarding</RequestedCommand>
-	<CommandResponse Type="namecheap.domains.dns.getEmailForwarding">
-		<DomainEmailForwardingResult Domain="example.com">
-			<Forward mailbox="info" ForwardTo="user@gmail.com" />
-			<Forward mailbox="support" ForwardTo="support@company.com" />
-		</DomainEmailForwardingResult>
-	</CommandResponse>
-	<Server>PHX01SBAPIEXT06</Server>
-	<GMTTimeDifference>--4:00</GMTTimeDifference>
-	<ExecutionTime>0.123</ExecutionTime>
+  <Errors />
+  <Warnings />
+  <RequestedCommand>namecheap.domains.dns.getemailforwarding</RequestedCommand>
+  <CommandResponse Type="namecheap.domains.dns.getEmailForwarding">
+    <DomainDNSGetEmailForwardingResult Domain="terraform-provider.net">
+      <Forward mailboxid="106568" mailbox="acc-fwd-1">acc-fwd-1@example.com</Forward>
+      <Forward mailboxid="106567" mailbox="acc-fwd-2">acc-fwd-2@example.com</Forward>
+    </DomainDNSGetEmailForwardingResult>
+  </CommandResponse>
+  <Server>Server -151154065</Server>
+  <GMTTimeDifference>--5:00</GMTTimeDifference>
+  <ExecutionTime>0.096</ExecutionTime>
 </ApiResponse>

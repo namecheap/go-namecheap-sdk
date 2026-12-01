@@ -234,6 +234,16 @@ _, err = client.DomainsDNS.SetEmailForwardingWithContext(ctx, "domain.com", []na
 })
 ```
 
+`SetEmailForwardingWithContext` replaces every rule, and an empty slice
+deletes them all. Its effect on the zone's mail mode (`EmailType`) is not in
+the official API docs: it switches a zone on `NONE` to `FWD`, but leaves a zone
+on `MX` (and its MX records) or `GMAIL` alone, so there the rules are stored
+without forwarding any mail. Mail is forwarded only under `FWD`, so read the mode with
+`GetHostsWithContext` to know whether forwarding is in effect.
+`EmailForward.MailboxID` changes on every set, so identify a rule by `Mailbox`.
+See the [API reference](docs/namecheap-api-v2.md#namecheapdomainsdnssetemailforwarding)
+for the observed behaviour.
+
 #### Managing individual DNS records
 
 `SetHosts` (`namecheap.domains.dns.setHosts`) is the only write endpoint the API

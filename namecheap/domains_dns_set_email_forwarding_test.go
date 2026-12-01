@@ -13,14 +13,18 @@ import (
 
 func TestDomainsDNSService_SetEmailForwarding(t *testing.T) {
 	t.Parallel()
+	// Shape follows the sandbox capture in
+	// namecheaptest/fixtures/domains_dns_setEmailForwarding.xml (2026-11-30).
 	fakeResponse := `
 		<?xml version="1.0" encoding="utf-8"?>
 		<ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
 			<Errors />
 			<Warnings />
-			<RequestedCommand>namecheap.domains.dns.setEmailForwarding</RequestedCommand>
+			<RequestedCommand>namecheap.domains.dns.setemailforwarding</RequestedCommand>
 			<CommandResponse Type="namecheap.domains.dns.setEmailForwarding">
-				<DomainEmailForwardingResult Domain="example.com" IsSuccess="true" />
+				<DomainDNSSetEmailForwardingResult Domain="example.com" IsSuccess="true">
+					<Warnings />
+				</DomainDNSSetEmailForwardingResult>
 			</CommandResponse>
 			<Server>PHX01SBAPIEXT06</Server>
 			<GMTTimeDifference>--4:00</GMTTimeDifference>

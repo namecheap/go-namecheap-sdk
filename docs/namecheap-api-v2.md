@@ -548,8 +548,26 @@ Gets email forwarding settings for the requested domain.
 
 | Name | Description |
 |------|-------------|
-| Domain | Domain name |
-| Mailbox | The email forwarding mailbox created |
+| Domain | Attribute of `DomainDNSGetEmailForwardingResult`: domain name |
+| Forward | Child element, one per rule: `mailbox` attr (alias, e.g. `info`), `mailboxid` attr (server-side id of the rule; not in the official docs), chardata = destination address |
+
+Shape from a sandbox capture on 2026-11-30:
+`<DomainDNSGetEmailForwardingResult Domain="…"><Forward mailboxid="106551" mailbox="info">user@gmail.com</Forward></DomainDNSGetEmailForwardingResult>`.
+The destination is element text here but the `ForwardTo[n]` parameter in
+`setEmailForwarding`. The SDK uses one `EmailForward` type for both, so a
+get → modify → set round trip needs no conversion. `ForwardTo` keeps the
+set-side name, and `MailboxID` is only filled on get; set never sends it.
+
+Behaviour observed on the sandbox, 2026-11-30:
+
+- **The rules do not depend on the mail mode.** A `setHosts` switch from
+  `EmailType=FWD` to `NONE` kept the rules and their `mailboxid`s, and
+  `getEmailForwarding` still returned them. Mail is forwarded only under FWD,
+  so a non-empty result does not mean forwarding is in effect; read
+  `EmailType` from `getHosts` for that.
+- **`mailboxid` is not stable.** Every `setEmailForwarding` assigns new ids,
+  even to a rule written back unchanged (`info` went from 106551 to 106564
+  after a restore). Identify a rule by `mailbox`.
 
 ---
 
@@ -564,15 +582,46 @@ Sets email forwarding for a domain name.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | DomainName | String | Yes | Domain name to set settings for |
-| MailBox[1..n] | String | Yes | Mailbox for email forwarding (e.g. example@domain.com) |
-| ForwardTo[1..n] | String | Yes | Email address to forward to (e.g. example@gmail.com) |
+| MailBox[1..n] | String | No | Mailbox alias for email forwarding, e.g. `info` for info@domain.com. The SDK sends it as `mailbox1`, `mailbox2`, …, which the sandbox accepts (2026-11-30). Sending none deletes every rule |
+| ForwardTo[1..n] | String | No | Email address to forward to (e.g. example@gmail.com); one per mailbox |
 
 #### Response Parameters
 
 | Name | Description |
 |------|-------------|
-| Domain | Domain name |
-| IsSuccess | Whether email forwarding was set successfully |
+| Domain | Attribute of `DomainDNSSetEmailForwardingResult`: domain name |
+| IsSuccess | Attribute of `DomainDNSSetEmailForwardingResult`: whether email forwarding was set successfully |
+
+Element name and attributes from a sandbox capture on 2026-11-30
+(`namecheaptest/fixtures/domains_dns_setEmailForwarding.xml`); the result also
+carries an empty `<Warnings />` child.
+
+Behaviour observed on the sandbox, 2026-11-30 (`TestAcc_EmailForwarding`,
+`TestAcc_EmailForwardingOnMXZone`), and on production the same day for the
+`GMAIL` row and the served MX. The official docs mention none of it.
+
+- **The call replaces the whole rule set.** Rules not in the request are
+  deleted, and a request with no `MailBox`/`ForwardTo` pairs deletes them all.
+- **Its effect on the mail mode depends on the mode the zone is in:**
+
+  | Zone before | Zone after | Rules in effect |
+  |---|---|---|
+  | `EmailType=NONE` | `FWD` | yes |
+  | `EmailType=MX`, one MX record | still `MX`, MX record kept | no: stored only |
+  | `FWD`, call with no rules | still `FWD` | (none left) |
+  | `GMAIL` (production) | still `GMAIL`, Google's MX still served | no: stored only |
+  | `MXE`, `OX` | untested | |
+
+  On an MX or GMAIL zone the rules wait until the zone is switched to FWD with
+  `setHosts`, which drops any MX records (MX records live only under
+  `EmailType=MX`). Deleting every rule does not switch the zone back.
+- **The nameserver serves the MX of the mode, not the rules** (production,
+  2026-11-30): only the zone's own MX records under `MX`, Google's under
+  `GMAIL`, and `eforward1`–`5.registrar-servers.com` (preferences 10, 10, 10,
+  15, 20) under `FWD`. End-to-end delivery through those servers has not been
+  captured yet.
+- **Every rule gets a new `mailboxid`**, including rules written back
+  unchanged.
 
 ---
 
