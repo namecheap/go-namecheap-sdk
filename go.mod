@@ -25,7 +25,7 @@ toolchain go1.26.11
 require (
 	github.com/hashicorp/go-cleanhttp v0.5.2
 	github.com/stretchr/testify v1.12.1
-	github.com/weppos/publicsuffix-go v0.50.3
+	github.com/weppos/publicsuffix-go v0.50.4
 	golang.org/x/time v0.16.0
 )
 
