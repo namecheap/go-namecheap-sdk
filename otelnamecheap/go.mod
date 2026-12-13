@@ -8,7 +8,7 @@ toolchain go1.26.12
 require (
 	github.com/namecheap/go-namecheap-sdk/v2 v2.10.7
 	go.opentelemetry.io/otel v1.48.0
-	go.opentelemetry.io/otel/sdk v1.47.0
+	go.opentelemetry.io/otel/sdk v1.48.0
 	go.opentelemetry.io/otel/trace v1.48.0
 )
 
