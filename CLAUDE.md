@@ -2,13 +2,13 @@
 
 ## Project overview
 
-Go SDK for the Namecheap API. Module path: `github.com/namecheap/go-namecheap-sdk/v2`. Requires Go 1.26.3+.
+Go SDK for the Namecheap API. Module path: `github.com/namecheap/go-namecheap-sdk/v2`. Requires Go 1.26.12+.
 
 All source code lives in `namecheap/` package. Vendored dependencies in `vendor/`.
 
 ## Prerequisites
 
-- Go 1.26.3+
+- Go 1.26.12+
 - golangci-lint
 - gopls (optional — improves navigation; not required)
 

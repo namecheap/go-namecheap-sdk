@@ -1,26 +1,27 @@
 module github.com/namecheap/go-namecheap-sdk/v2
 
-// The floor every consumer must meet. 1.26.6 is the first Go 1.26 patch that
+// The floor every consumer must meet. 1.26.12 is the first Go 1.26 patch that
 // carries the standard-library fixes for advisories govulncheck finds
 // reachable from this SDK's own call paths -- encoding/xml from decodeBody,
-// encoding/asn1, net/http from doXMLWithCommand. A library cannot fix those
+// encoding/asn1, net/http from doXMLWithCommand (most recently GO-2026-7049
+// and GO-2026-7051). A library cannot fix those
 // for its consumers: standard-library fixes ship in the toolchain that
 // compiles the final binary, so the only lever that reaches a consumer's build
 // is this line. See SECURITY.md.
 //
 // Raising it is consumer-visible. A consumer on an older patch gets
-// "requires go >= 1.26.6" from `go build` until they re-run `go get` /
+// "requires go >= 1.26.12" from `go build` until they re-run `go get` /
 // `go mod tidy` (which switches toolchain and rewrites their own `go` line),
 // and one running GOTOOLCHAIN=local must install a newer Go by hand. Raise it
 // only for a reachable advisory, and only in its own release.
-go 1.26.6
+go 1.26.12
 
-// What this repository's own builds and CI use: the newest patch, chosen
-// independently of the floor above. It applies only while this module is the
-// main module, so it imposes nothing on consumers. actions/setup-go reads it
-// in preference to `go`, and `go mod tidy` keeps it only while it is newer
-// than the `go` line -- if the floor ever catches up, this line disappears.
-toolchain go1.26.12
+// No `toolchain` line while the floor above is the newest Go 1.26 patch:
+// `go mod tidy` drops it when it equals `go`, and CI then builds with the
+// floor. When a newer patch ships before the floor needs to move, add
+// `toolchain goX` here for this repository's own builds and CI. It applies
+// only while this module is the main module, so it imposes nothing on
+// consumers, and actions/setup-go reads it in preference to `go`.
 
 require (
 	github.com/hashicorp/go-cleanhttp v0.5.2

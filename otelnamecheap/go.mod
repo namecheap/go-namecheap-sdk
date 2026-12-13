@@ -1,9 +1,8 @@
 module github.com/namecheap/go-namecheap-sdk/otelnamecheap
 
-// Both directives kept in step with the root go.mod; the reasoning is there.
-go 1.26.6
-
-toolchain go1.26.12
+// The `go` directive (and any `toolchain` line) is kept in step with the root
+// go.mod; the reasoning is there.
+go 1.26.12
 
 require (
 	github.com/namecheap/go-namecheap-sdk/v2 v2.10.7
