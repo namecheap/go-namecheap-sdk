@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.5](https://github.com/namecheap/go-namecheap-sdk/compare/otelnamecheap/v0.1.4...otelnamecheap/v0.1.5) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** bump Go toolchain to 1.26.12 and x/net to v0.64.0 ([#240](https://github.com/namecheap/go-namecheap-sdk/issues/240)) ([91db1b3](https://github.com/namecheap/go-namecheap-sdk/commit/91db1b31c4f6e5eff71e0b437ae5fd1405bf2b65))
+* **deps:** bump go.opentelemetry.io/otel/sdk from 1.47.0 to 1.48.0 in /otelnamecheap ([#238](https://github.com/namecheap/go-namecheap-sdk/issues/238)) ([f216a1d](https://github.com/namecheap/go-namecheap-sdk/commit/f216a1dccf4a755994c201ab0781bd36778d0c4a))
+* **deps:** bump go.opentelemetry.io/otel/trace from 1.47.0 to 1.48.0 in /otelnamecheap ([#239](https://github.com/namecheap/go-namecheap-sdk/issues/239)) ([aa688ba](https://github.com/namecheap/go-namecheap-sdk/commit/aa688ba3781adc8dc9c55812942fcecc891626d9))
+
 ## [0.1.4](https://github.com/namecheap/go-namecheap-sdk/compare/otelnamecheap/v0.1.3...otelnamecheap/v0.1.4) (2026-11-12)
 
 
