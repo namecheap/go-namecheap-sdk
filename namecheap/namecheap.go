@@ -20,7 +20,7 @@ import (
 	"golang.org/x/time/rate"
 )
 
-var domainRegexp = regexp.MustCompile(`^([\-a-zA-Z0-9]+\.+){1,}[a-zA-Z0-9]+$`)
+var domainRegexp = regexp.MustCompile(`^([\-a-zA-Z0-9]+\.){1,}[a-zA-Z0-9]+$`)
 
 const (
 	namecheapProductionAPIURL = "https://api.namecheap.com/xml.response"
