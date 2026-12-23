@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/namecheap/go-namecheap-sdk/compare/otelnamecheap/v0.1.5...otelnamecheap/v0.1.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* require Go 1.26.12 for reachable net/http advisories ([#243](https://github.com/namecheap/go-namecheap-sdk/issues/243)) ([6fb4008](https://github.com/namecheap/go-namecheap-sdk/commit/6fb4008082b81e66f4cda0d4610fd0900cfbee1e))
+
 ## [0.1.5](https://github.com/namecheap/go-namecheap-sdk/compare/otelnamecheap/v0.1.4...otelnamecheap/v0.1.5) (2026-12-13)
 
 
