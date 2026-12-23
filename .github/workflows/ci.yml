@@ -3,16 +3,42 @@ name: CI
 on:
   push:
     branches:
-      - "**"
+      - master
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter reads PR files via the API
+    outputs:
+      code: ${{ steps.filter-code.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # `every`: a file is code unless it is root-level markdown, LICENSE,
+      # the changelog of otelnamecheap or the release-please manifest, so a
+      # release PR skips the test jobs.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter-code
+        with:
+          predicate-quantifier: "every"
+          filters: |
+            code:
+              - '!*.md'
+              - '!otelnamecheap/CHANGELOG.md'
+              - '!LICENSE'
+              - '!.release-please-manifest.json'
+
   check:
     name: Check
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,6 +75,8 @@ jobs:
 
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,6 +95,8 @@ jobs:
 
   test:
     name: Test
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,40 +110,10 @@ jobs:
       - name: Test
         run: make test
 
-  vuln:
-    name: Vulnerability scan (govulncheck)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      # Pinned like every action in this repo. Pinning does not stale the data:
-      # advisories are fetched from https://vuln.go.dev at run time.
-      - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
-
-      # Trivy and Snyk read go.mod/vendor and never evaluate the Go toolchain,
-      # so standard-library advisories are invisible to them -- six of them
-      # were reachable from this code when this job was added. govulncheck
-      # reports only vulnerabilities with a call path into our packages and
-      # exits 3 for them, so a failure here is always reachable, never
-      # advisory: fix it by bumping `toolchain` in go.mod (standard library,
-      # and the `go` floor too if the advisory is reachable from this SDK's own
-      # call paths -- see SECURITY.md) or the dependency itself (module).
-      - name: govulncheck (root module)
-        run: govulncheck -mode=source ./...
-
-      - name: govulncheck (otelnamecheap module)
-        working-directory: otelnamecheap
-        run: govulncheck -mode=source ./...
-
   otelnamecheap:
     name: Check otelnamecheap
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     # The nested module is a separate go.mod, so the root module's `./...`
     # never reaches it and nothing else in CI compiles it. Left uncovered it
@@ -158,38 +158,59 @@ jobs:
           go vet ./otelnamecheap/...
           go test -race -count=1 ./otelnamecheap/...
 
+  # Trivy and govulncheck gates plus the summary comment, from the shared
+  # workflow. Trivy covers both modules, govulncheck only the root one.
+  # govulncheck fails only on reachable vulnerabilities: bump `toolchain` in
+  # go.mod (standard library, and the `go` floor too if the advisory is
+  # reachable from this SDK's own call paths, see SECURITY.md) or the
+  # dependency itself.
   security:
-    name: Security scan (Trivy)
+    name: Security
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    permissions:
+      contents: read
+      pull-requests: write # sticky summary comment
+      security-events: read # open CodeQL alerts for the summary
+    uses: namecheap/terraform-provider-workflows/.github/workflows/security-scan.yml@a999875767b285b80f3478eaa5c73c1adb38d7f6 # v1.1.2
+    with:
+      report: true
+
+  security-otelnamecheap:
+    name: Security otelnamecheap
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    uses: namecheap/terraform-provider-workflows/.github/workflows/security-scan.yml@a999875767b285b80f3478eaa5c73c1adb38d7f6 # v1.1.2
+    with:
+      trivy: false
+      working-directory: otelnamecheap
+
+  # The single required check of the CI. Every other job must be in `needs`:
+  # a skipped check satisfies a ruleset, so if `changes` itself fails, only
+  # this job stops the merge.
+  ci-ok:
+    name: CI OK
     runs-on: ubuntu-latest
+    needs: [changes, check, lint, test, otelnamecheap, security, security-otelnamecheap]
+    if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Trivy vuln + misconfig + secret scan
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,misconfig,secret
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "1"
-          format: table
-          cache: "true"
+      - name: Assert every job is watched by this gate
+        run: |
+          watched=$(yq '.jobs.ci-ok.needs[]' .github/workflows/ci.yml | sort)
+          all=$(yq '.jobs | keys | .[]' .github/workflows/ci.yml | grep -vx 'ci-ok' | sort)
+          if ! diff <(echo "$all") <(echo "$watched"); then
+            echo "::error::ci.yml jobs and ci-ok's needs list have drifted (< missing from needs, > stale entry)."
+            exit 1
+          fi
 
-      - name: Generate CycloneDX SBOM
-        if: ${{ !cancelled() }}
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: cyclonedx
-          output: sbom.cdx.json
-          cache: "true"
-
-      - name: Upload SBOM artifact
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sbom-cyclonedx
-          path: sbom.cdx.json
-          retention-days: 90
+      - name: Check results of all jobs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if ! echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")' > /dev/null; then
+            echo "::error::One or more CI jobs failed or were cancelled — see the results above."
+            exit 1
+          fi
