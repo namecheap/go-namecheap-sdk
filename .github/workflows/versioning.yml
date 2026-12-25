@@ -25,6 +25,8 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Not the shared workflow of namecheap/terraform-provider-workflows: that one
+  # does not return the release-please outputs that the last step needs.
   release-please:
     # The workflow_run branch filter matches the run's HEAD branch name, which
     # a fork PR can spoof by naming its branch "master" — hence the
@@ -43,6 +45,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
+          permission-contents: write
+          permission-pull-requests: write
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
       - name: Release Please
