@@ -278,6 +278,30 @@ func TestParseDomain(t *testing.T) {
 			SLD:    "name",
 			TRD:    "an",
 		},
+		{
+			Domain: "domain.xn--p1ai",
+			TLD:    "xn--p1ai",
+			SLD:    "domain",
+			TRD:    "",
+		},
+		{
+			Domain: "www.xn--e1afmkfd.xn--p1ai",
+			TLD:    "xn--p1ai",
+			SLD:    "xn--e1afmkfd",
+			TRD:    "www",
+		},
+		{
+			Domain: "domain.xn--55qx5d.xn--j6w193g",
+			TLD:    "xn--55qx5d.xn--j6w193g",
+			SLD:    "domain",
+			TRD:    "",
+		},
+		{
+			Domain: "DOMAIN.XN--P1AI",
+			TLD:    "xn--p1ai",
+			SLD:    "domain",
+			TRD:    "",
+		},
 	}
 
 	errorCases := []struct {
@@ -298,6 +322,9 @@ func TestParseDomain(t *testing.T) {
 		{"www.domain..com", "invalid domain: incorrect format"},
 		{"domain..co.uk", "invalid domain: incorrect format"},
 		{"a..b.com", "invalid domain: incorrect format"},
+		{"domain..xn--p1ai", "invalid domain: incorrect format"},
+		{"domain.xn--", "invalid domain: incorrect format"},
+		{"domain.xn--p1ai-", "invalid domain: incorrect format"},
 	}
 
 	for _, successCase := range successCases {
