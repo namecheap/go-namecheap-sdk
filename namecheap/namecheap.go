@@ -20,7 +20,9 @@ import (
 	"golang.org/x/time/rate"
 )
 
-var domainRegexp = regexp.MustCompile(`^([\-a-zA-Z0-9]+\.){1,}[a-zA-Z0-9]+$`)
+// domainRegexp allows a hyphen in the last label only for a punycode TLD
+// such as "xn--p1ai".
+var domainRegexp = regexp.MustCompile(`^([\-a-zA-Z0-9]+\.){1,}([a-zA-Z0-9]+|(?i:xn--)[\-a-zA-Z0-9]*[a-zA-Z0-9])$`)
 
 const (
 	namecheapProductionAPIURL = "https://api.namecheap.com/xml.response"
