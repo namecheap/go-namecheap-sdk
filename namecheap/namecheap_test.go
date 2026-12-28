@@ -294,6 +294,10 @@ func TestParseDomain(t *testing.T) {
 		{"http://domain.ua", "invalid domain: incorrect format"},
 		{"domain.ua/", "invalid domain: incorrect format"},
 		{"do_main.ua", "invalid domain: incorrect format"},
+		{"domain..com", "invalid domain: incorrect format"},
+		{"www.domain..com", "invalid domain: incorrect format"},
+		{"domain..co.uk", "invalid domain: incorrect format"},
+		{"a..b.com", "invalid domain: incorrect format"},
 	}
 
 	for _, successCase := range successCases {
