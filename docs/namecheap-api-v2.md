@@ -410,7 +410,7 @@ Returns information about the requested domain.
 | IsPremium | Whether the domain name is premium |
 | DomainDetails | Child element: CreatedDate, ExpiredDate (zero-padded MM/DD/YYYY, date only; production capture 2026-10-23), NumYears |
 | LockDetails | Child element: observed empty in all captures; use namecheap.domains.getRegistrarLock for lock state |
-| Whoisguard | Child element: Enabled attr ("True", "False", "NotAlloted"), ID (0 = not alloted), ExpiredDate, EmailDetails (WhoisGuardEmail, ForwardedTo, LastAutoEmailChangeDate — empty or MM/DD/YYYY, AutoEmailChangeFrequencyDays) |
+| Whoisguard | Child element: Enabled attr ("True", "False", "NotAlloted"), ID (0 = not allotted), ExpiredDate, EmailDetails (WhoisGuardEmail, ForwardedTo, LastAutoEmailChangeDate — empty or MM/DD/YYYY, AutoEmailChangeFrequencyDays) |
 | PremiumDnsSubscription | Child element: UseAutoRenew (the subscription's flag, not the domain's), SubscriptionId (-1 = none), CreatedDate/ExpirationDate (ISO; 0001-01-01T00:00:00 = never), IsActive |
 | DnsDetails | Child element: ProviderType, IsUsingOurDNS, HostCount, EmailType, DynamicDNSStatus, IsFailover attrs; Nameserver children |
 | Modificationrights | Child element: All attr; Rights children with Type attr (dns, eforward, rlock, parkpage, hosts, ddns, extend, nameserver, autorenew, whoisguard, premiumDns, dnsSec) and chardata value ("OK") |

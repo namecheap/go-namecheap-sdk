@@ -49,7 +49,7 @@ func (d Domain) String() string {
 		deref(d.ID), deref(d.Name), deref(d.User), deref(d.Created), deref(d.Expires), deref(d.IsExpired), deref(d.IsLocked), deref(d.AutoRenew), deref(d.WhoisGuard), deref(d.IsPremium), deref(d.IsOurDNS))
 }
 
-// DomainsGetListArgs struct is an input arguments for Client.DomainsGetList function
+// DomainsGetListArgs struct contains the input arguments for Client.DomainsGetList function
 // Please consider Page and PageSize parameters to be set.
 type DomainsGetListArgs struct {
 	// Possible values are ALL, EXPIRING, or EXPIRED
@@ -69,8 +69,8 @@ type DomainsGetListArgs struct {
 
 // GetListWithContext returns a list of domains for the particular user
 // Returns DomainsGetListCommandResponse with list of user Domain and paging DomainsGetListPaging
-// DomainsGetListArgs is the input arguments. When nil is passed, then nothing will be passed through.
-// In this case revert to the official documentation to check defaults
+// DomainsGetListArgs contains the input arguments. When nil is passed, then nothing will be passed through.
+// In this case refer to the official documentation to check defaults
 //
 // Namecheap doc: https://www.namecheap.com/support/api/methods/domains/get-list/
 func (ds *DomainsService) GetListWithContext(ctx context.Context, args *DomainsGetListArgs) (*DomainsGetListCommandResponse, error) {
