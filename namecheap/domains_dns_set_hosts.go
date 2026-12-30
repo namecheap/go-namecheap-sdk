@@ -43,7 +43,7 @@ type DomainsDNSHostRecord struct {
 	Address *string
 	// MX preference for host. Applicable for MX records only.
 	MXPref *uint8
-	// Time to live for all record types.Possible values: any value between 60 to 60000
+	// Time to live for all record types. Possible values: any value between 60 and 60000
 	// Default Value: 1800 (if 0 value has been provided)
 	TTL *int
 	// AssociatedAppTitle is the tag getHosts puts on a row created by a Namecheap
@@ -77,7 +77,7 @@ type DomainsDNSSetHostsArgs struct {
 	// A non-zero sequence of US-ASCII letters and numbers in lower case. The tag value can be one of the following values:
 	// "issue" — specifies the certification authority that is authorized to issue a certificate for the domain name or subdomain record used in the title.
 	// "issuewild" — specifies the certification authority that is allowed to issue a wildcard certificate for the domain name or subdomain record used in the title. The certificate applies to the domain name or subdomain directly and to all its subdomains.
-	// "iodef" — specifies the e-mail address or URL (compliant with RFC 5070) a CA should use to notify a client if any issuance policy violation spotted by this CA.
+	// "iodef" — specifies the e-mail address or URL (compliant with RFC 5070) a CA should use to notify a client if any issuance policy violation is spotted by this CA.
 	Tag *string
 }
 
