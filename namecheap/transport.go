@@ -233,6 +233,13 @@ func (c *Client) waitLimiter(ctx context.Context, command string, attempt int, o
 	}
 	waitStart := time.Now()
 	if err := c.limiter.Wait(ctx); err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		// Wait gives up early, with its own error, when the next token is past the deadline.
+		if _, ok := ctx.Deadline(); ok {
+			return context.DeadlineExceeded
+		}
 		return err
 	}
 	waited := time.Since(waitStart)
