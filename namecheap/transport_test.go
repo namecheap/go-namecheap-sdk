@@ -319,6 +319,31 @@ func TestContextCancelsLimiterWait(t *testing.T) {
 	assert.Less(t, elapsed, 100*time.Millisecond, "limiter wait should abort promptly")
 }
 
+// TestLimiterWaitPastDeadlineReturnsDeadlineExceeded asserts a call whose
+// deadline falls before the next token reports context.DeadlineExceeded.
+func TestLimiterWaitPastDeadlineReturnsDeadlineExceeded(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(okXML))
+	}))
+	defer server.Close()
+
+	client := newResilienceClient(server.URL, func(o *ClientOptions) {
+		o.RateLimit = &RateLimitOptions{PerMinute: 1}
+	})
+
+	var obj testResponse
+	_, err := client.DoXMLWithContext(context.Background(), map[string]string{"Command": "x"}, &obj)
+	assert.NoError(t, err)
+
+	// The next token is a minute away, so the limiter gives up without sleeping.
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	_, err = client.DoXMLWithContext(ctx, map[string]string{"Command": "x"}, &obj)
+
+	assert.ErrorIs(t, err, context.DeadlineExceeded)
+}
+
 // TestContextCancelsBackoffSleep asserts a cancelled context interrupts a
 // backoff sleep promptly.
 func TestContextCancelsBackoffSleep(t *testing.T) {
